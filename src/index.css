@@ -146,8 +146,8 @@
     opacity: 0.85;
   }
   to {
-    width: 480px;
-    height: 480px;
+    width: 260px;
+    height: 260px;
     opacity: 0;
   }
 }

@@ -82,14 +82,14 @@ function FishDom({ fishId, onPopEnd }: { fishId: number; onPopEnd: (id: number) 
   );
 }
 
-const RIPPLE_SCALE = { small: 0.45, normal: 1, big: 1.7 } as const;
+const RIPPLE_SCALE = { small: 0.2, normal: 0.4, big: 0.65 } as const;
 
 function RippleSpan({ ripple: r }: { ripple: Ripple }) {
   const small = r.size === "small";
   return (
     <span
       aria-hidden
-      className={`animate-ripple pointer-events-none absolute rounded-full border-mizu-ripple ${small ? "border opacity-60" : "border-2 opacity-90"}`}
+      className={`animate-ripple pointer-events-none absolute rounded-full border-mizu-ripple ${small ? "border opacity-50" : "border-2 opacity-70"}`}
       style={{ left: r.x, top: r.y, transform: `translate(-50%, -50%) scale(${RIPPLE_SCALE[r.size]})` }}
     />
   );

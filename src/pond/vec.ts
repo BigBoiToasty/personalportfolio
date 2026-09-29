@@ -30,6 +30,9 @@ export function limit(a: Vec, max: number): Vec {
   return l > max ? { x: (a.x / l) * max, y: (a.y / l) * max } : a;
 }
 
+export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+export const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const lerpVec = (a: Vec, b: Vec, t: number): Vec => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
 

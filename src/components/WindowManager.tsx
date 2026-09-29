@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { usePond } from "../pond/usePond";
 import { useReducedMotion } from "../pond/useReducedMotion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+
+const NARROW_QUERY = "(max-width: 640px)";
 
 export interface PaneSpec {
   id: string;
@@ -31,7 +34,31 @@ export default function WindowManager({ panes, onClose }: WindowManagerProps) {
   const groupKey = panes.map((p) => p.id).join();
   const p = (i: number) => <Pane pane={panes[i]} onClose={onClose} />;
 
+  // phones can't tile 2+ panels usefully — show one at a time with tabs to
+  // switch, defaulting to (and jumping to) whichever pane was just opened
+  const narrow = useMediaQuery(NARROW_QUERY);
+  const [activeId, setActiveId] = useState<string | null>(panes[0]?.id ?? null);
+  const prevIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    const ids = panes.map((x) => x.id);
+    const added = ids.find((id) => !prevIdsRef.current.includes(id));
+    prevIdsRef.current = ids;
+    if (added) setActiveId(added);
+    else if (activeId !== null && !ids.includes(activeId)) setActiveId(ids[ids.length - 1] ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panes]);
+
   if (panes.length === 0) return <div className="h-full w-full" />;
+
+  if (narrow && panes.length > 1) {
+    const activeIndex = Math.max(0, panes.findIndex((x) => x.id === activeId));
+    return (
+      <div className="flex h-full w-full flex-col">
+        <PaneTabs panes={panes} activeId={panes[activeIndex].id} onSelect={setActiveId} />
+        <div className="min-h-0 flex-1 p-2 pt-1">{p(activeIndex)}</div>
+      </div>
+    );
+  }
 
   if (panes.length === 1) {
     return <div className="h-full w-full p-2">{p(0)}</div>;
@@ -101,6 +128,28 @@ export default function WindowManager({ panes, onClose }: WindowManagerProps) {
         </PanelGroup>
       </Panel>
     </PanelGroup>
+  );
+}
+
+/** Mobile-only tab strip — switches which single pane is shown; closing a
+ * pane is still done from its own title bar, which stays visible below. */
+function PaneTabs({ panes, activeId, onSelect }: { panes: PaneSpec[]; activeId: string; onSelect: (id: string) => void }) {
+  return (
+    <div className="flex gap-1 overflow-x-auto px-2 pt-2 pb-1">
+      {panes.map((pane) => (
+        <button
+          key={pane.id}
+          onClick={() => onSelect(pane.id)}
+          aria-pressed={pane.id === activeId}
+          className={`flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            pane.id === activeId ? "bg-mizu-cap text-mizu-legend" : "bg-mizu-surface text-mizu-deep"
+          }`}
+        >
+          {pane.icon && <span className="flex items-center [&>svg]:h-3.5 [&>svg]:w-3.5">{pane.icon}</span>}
+          {pane.title}
+        </button>
+      ))}
+    </div>
   );
 }
 

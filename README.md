@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# personalweb
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+My personal portfolio site. It's built like a small desktop: a dock opens windows for About, Experience, Projects, Homelab, and Tags, all sitting on a koi pond.
 
-Currently, two official plugins are available:
+The look is inspired by the GMK CYL Mizu keycap set and its koi deskmat.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## The pond
 
-## React Compiler
+Koi swim across the page and inside the windows. Moving the cursor sends out ripples that scare the fish away. If you hold the cursor still, a fish comes over to nibble at it like bait, and clicking at the right moment catches it, similar to fishing in Animal Crossing. If a visitor has "reduce motion" turned on in their operating system (`prefers-reduced-motion`), the pond is turned off and they see still water.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The simulation lives in `src/pond/`:
 
-## Expanding the Oxlint configuration
+- `simulation.ts`: the per-frame update (steering, fleeing, bait, catching)
+- `kinematics.ts`: movement math, kept free of React so I can test it on its own
+- `constants.ts`: every tunable number (fish count, ripple sizes, scare radius, and so on)
+- `PondContext.tsx` / `FishLayer.tsx`: the React side, which tracks the ponds and renders the fish and ripples
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Stack
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+React 19, TypeScript, Vite, Tailwind CSS v4, Vitest, and Oxlint.
+
+## Running it
+
+```sh
+npm install
+npm run dev      # dev server
+npm test         # unit tests
+npm run lint     # lint
+npm run build    # typecheck + production build
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
