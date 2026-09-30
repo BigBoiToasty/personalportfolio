@@ -6,14 +6,15 @@ interface Caught {
 }
 
 /**
- * The GMK Mizu deskmat koi, top-down, facing right in a 44×24 box: a white
- * body with a light-blue outline, a round light-blue spot on the head,
- * swept-back pectoral fins, a small dorsal, a long forked flowing tail and
- * two little barbels. The rare one is the deskmat's second koi — the same
- * drawing as navy-bodied line art. Three nested groups let it bend:
- * `koi-arch` (leap), `koi-rear` (swim sway), `koi-tail` (lags a quarter
- * beat); pectorals carry `koi-fin`. Colours are the koi-* tokens, never
- * re-scoped, so a fish looks the same on the desk and in a panel.
+ * The GMK Mizu deskmat koi, top-down, facing right in a 44×24 box: a long
+ * slender body that tapers into a flowing fan tail, a round light-blue spot
+ * on the head, large swept-back pectoral fins, a light highlight line along
+ * the back and two long barbels that sweep back past the head. The rare one
+ * is the deskmat's second koi — the same drawing as navy-bodied line art.
+ * Three nested groups let it bend: `koi-arch` (leap), `koi-rear` (swim
+ * sway), `koi-tail` (lags a quarter beat); pectorals carry `koi-fin`.
+ * Colours are the koi-* tokens, never re-scoped, so a fish looks the same
+ * on the desk and in a panel. Pivot points live in index.css.
  */
 export function FishIcon({
   className,
@@ -24,8 +25,10 @@ export function FishIcon({
   rare?: boolean;
   onAnimationEnd?: React.AnimationEventHandler<SVGSVGElement>;
 }) {
-  const body = rare ? "fill-koi-deep stroke-koi-light" : "fill-white stroke-koi-light";
+  const fill = rare ? "fill-koi-deep" : "fill-white";
+  const body = `${fill} stroke-koi-light`;
   const fin = body;
+  const line = "stroke-koi-light";
   const spot = "fill-koi-light";
 
   return (
@@ -33,34 +36,42 @@ export function FishIcon({
       viewBox="0 0 44 24"
       className={`overflow-visible ${className ?? ""}`}
       onAnimationEnd={onAnimationEnd}
-      strokeWidth={0.9}
+      strokeWidth={0.8}
       strokeLinejoin="round"
       strokeLinecap="round"
     >
       <g className="koi-arch">
         <g className="koi-rear">
           <g className="koi-tail">
-            {/* long forked tail with a wavy trailing edge */}
-            <path className={fin} d="M13 12C10 10.5 7 8.5 4.5 5.5C2.5 3.5 1 4 1.5 5.5C3 8 4 10 3.5 12C4 14 3 16 1.5 18.5C1 20 2.5 20.5 4.5 18.5C7 15.5 10 13.5 13 12Z" />
+            {/* flowing fan tail: two soft lobes with rippled edges */}
+            <path
+              className={fin}
+              d="M14 12C11 10.8 9 9 7.5 6.5C6.5 4.8 5 3.2 3 3C1.6 3 1.4 4.4 2.4 5.2C1 5.6 0.6 7 2 7.6C3.4 9 4 10.6 3.6 12C4 13.4 3.4 15 2 16.4C0.6 17 1 18.4 2.4 18.8C1.4 19.6 1.6 21 3 21C5 20.8 6.5 19.2 7.5 17.5C9 15 11 13.2 14 12Z"
+            />
+            {/* fin rays */}
+            <path className={line} fill="none" strokeWidth={0.5} d="M12 12C9.5 11.6 7 10.4 4.8 8.2M12 12C9.5 12.4 7 13.6 4.8 15.8" />
           </g>
-          {/* rear body — tucks under the front so the joint never shows */}
-          <path className={body} d="M25 6C20 6.2 15.5 9 12 12C15.5 15 20 17.8 25 18Z" />
-          {/* small dorsal fin */}
-          <path className={fin} d="M17 12C19 11.4 21.5 11.4 24 12C21.5 12.6 19 12.6 17 12Z" />
+          {/* rear body — tapers to a narrow tail root; filled and outlined
+              separately so the joint with the front never draws a seam */}
+          <path className={fill} d="M25.5 8.1C20.5 8.5 16.5 9.7 13 10.7L13 13.3C16.5 14.3 20.5 15.5 25.5 15.9Z" />
+          <path className={line} fill="none" d="M25.5 8.1C20.5 8.5 16.5 9.7 13 10.7M25.5 15.9C20.5 15.5 16.5 14.3 13 13.3" />
         </g>
       </g>
-      {/* front body + head */}
-      <path className={body} d="M42.5 12C42.5 8.6 37.5 5.5 30.5 5.5C27.5 5.5 24.8 5.7 22 6.2L22 17.8C24.8 18.3 27.5 18.5 30.5 18.5C37.5 18.5 42.5 15.4 42.5 12Z" />
+      {/* front body + head: long and slim, open at the back (no seam) */}
+      <path className={fill} d="M43 12C43 9.8 40 8 36 7.6C31 7.2 26 7.6 21.5 8.3L21.5 15.7C26 16.4 31 16.8 36 16.4C40 16 43 14.2 43 12Z" />
+      <path className={line} fill="none" d="M21.5 8.3C26 7.6 31 7.2 36 7.6C40 8 43 9.8 43 12C43 14.2 40 16 36 16.4C31 16.8 26 16.4 21.5 15.7" />
+      {/* highlight along the back */}
+      <path className={line} fill="none" strokeWidth={0.5} d="M23.5 10C28 9.2 32.5 9 36.5 9.4" />
       {/* the deskmat's round head spot */}
-      <circle cx="35" cy="12" r="2.6" className={spot} />
-      {/* swept-back pectoral fins */}
-      <path className={`koi-fin koi-fin-top ${fin}`} d="M31 6C30 3.5 27 2.2 25.5 3C27.5 4 29 5.2 31 6Z" />
-      <path className={`koi-fin koi-fin-bottom ${fin}`} d="M31 18C30 20.5 27 21.8 25.5 21C27.5 20 29 18.8 31 18Z" />
-      {/* barbels */}
-      <path className="stroke-koi-light" fill="none" strokeWidth={0.7} d="M42 10.5C43.5 9.5 44 8.5 43.5 7.5M42 13.5C43.5 14.5 44 15.5 43.5 16.5" />
+      <ellipse cx="36.3" cy="12" rx="2.8" ry="2.3" className={spot} />
+      {/* large swept-back pectoral fins with soft rounded tips */}
+      <path className={`koi-fin koi-fin-top ${fin}`} d="M31.5 7.7C31 5.2 29 2.8 25.8 2.3C24.3 2.1 23.9 3.2 25 4.3C26.1 5.4 26.8 6.6 26.9 7.9Z" />
+      <path className={`koi-fin koi-fin-bottom ${fin}`} d="M31.5 16.3C31 18.8 29 21.2 25.8 21.7C24.3 21.9 23.9 20.8 25 19.7C26.1 18.6 26.8 17.4 26.9 16.1Z" />
+      {/* long barbels sweeping back past the head */}
+      <path className={line} fill="none" strokeWidth={0.5} d="M42.6 10.6C44 9.6 43.6 7.4 41 5.6C39.6 4.6 38 4.2 36.5 4M42.6 13.4C44 14.4 43.6 16.6 41 18.4C39.6 19.4 38 19.8 36.5 20" />
       {/* eyes */}
-      <circle cx="39.5" cy="9.8" r="0.8" className="fill-koi-light" />
-      <circle cx="39.5" cy="14.2" r="0.8" className="fill-koi-light" />
+      <circle cx="40.2" cy="9.9" r="0.7" className="fill-koi-light" />
+      <circle cx="40.2" cy="14.1" r="0.7" className="fill-koi-light" />
     </svg>
   );
 }
@@ -99,7 +110,7 @@ export function CatchBadge({ caught, revealed }: { caught: Caught; revealed: boo
           setOpen((o) => !o);
         }}
         title="Fish caught"
-        className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-mizu-foam transition-colors hover:bg-mizu-cap/10"
+        className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-mizu-foam transition-colors hover:bg-mizu-cap/10"
       >
         <FishIcon className="h-4 w-7" />
         <span key={total} className="animate-count-pop inline-block font-medium">
@@ -108,7 +119,7 @@ export function CatchBadge({ caught, revealed }: { caught: Caught; revealed: boo
       </button>
 
       {open && (
-        <div className="absolute right-0 bottom-full mb-2 min-w-36 rounded-md border border-mizu-cap/30 bg-mizu-surface/95 p-2.5 shadow-[0_8px_24px_-8px_rgba(36,43,59,0.5)] backdrop-blur">
+        <div className="absolute right-0 bottom-full mb-2 min-w-36 rounded-lg border border-mizu-cap/30 bg-mizu-surface/95 p-2.5 shadow-[0_8px_24px_-8px_rgba(36,43,59,0.5)] backdrop-blur">
           <div className="flex items-center justify-between gap-4 text-mizu-deep">
             <span>common</span>
             <span className="text-mizu-foam">{caught.common}</span>

@@ -72,7 +72,7 @@ function FishDom({ fishId, onPopEnd }: { fishId: number; onPopEnd: (id: number) 
         }
       }}
       aria-hidden
-      className="pointer-events-none absolute top-0 left-0"
+      className="koi pointer-events-none absolute top-0 left-0"
     >
       <div className="absolute top-1/2 left-1/2 h-4 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mizu-foam/25 opacity-0 blur-[2px]" />
       <div className="relative">
@@ -82,15 +82,15 @@ function FishDom({ fishId, onPopEnd }: { fishId: number; onPopEnd: (id: number) 
   );
 }
 
-const RIPPLE_SCALE = { small: 0.2, normal: 0.4, big: 0.65 } as const;
+const RIPPLE_SCALE = { small: 0.55, normal: 1, big: 1.3 } as const;
 
 function RippleSpan({ ripple: r }: { ripple: Ripple }) {
   const small = r.size === "small";
   return (
     <span
       aria-hidden
-      className={`animate-ripple pointer-events-none absolute rounded-full border-mizu-ripple ${small ? "border opacity-50" : "border-2 opacity-70"}`}
-      style={{ left: r.x, top: r.y, transform: `translate(-50%, -50%) scale(${RIPPLE_SCALE[r.size]})` }}
+      className={`animate-ripple pointer-events-none absolute rounded-full border border-mizu-ripple ${small ? "[--ripple-w:2px]" : ""}`}
+      style={{ left: r.x, top: r.y, transform: `translate(-50%, -50%) scale(calc(${RIPPLE_SCALE[r.size]} * var(--ripple-damp, 1)))` }}
     />
   );
 }

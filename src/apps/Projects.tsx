@@ -1,4 +1,4 @@
-import Tags, { LINK } from "./Tags";
+import Tags, { LINK, NextStep } from "./Tags";
 
 type Link = { label: string; href: string };
 const gh = (href: string): Link => ({ label: "GitHub", href });
@@ -41,8 +41,8 @@ const PROJECTS: { name: string; badge?: string; links: Link[]; body: string; tag
 
 export default function Projects() {
   return (
-    <article className="mx-auto max-w-2xl px-8 py-8 text-[15px] leading-relaxed text-mizu-foam/90">
-      <h1 className="font-display text-xl font-semibold text-mizu-foam">Projects</h1>
+    <article className="mx-auto max-w-2xl px-5 py-8 sm:px-8 text-[15px] leading-relaxed text-mizu-foam/90">
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-mizu-foam">Projects</h1>
 
       {PROJECTS.map((p) => (
         <section key={p.name} className="mt-7">
@@ -61,6 +61,8 @@ export default function Projects() {
           <Tags items={p.tags} />
         </section>
       ))}
+
+      <NextStep />
     </article>
   );
 }

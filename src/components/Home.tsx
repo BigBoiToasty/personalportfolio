@@ -1,9 +1,9 @@
 import { usePond } from "../pond/usePond";
 import { useReducedMotion } from "../pond/useReducedMotion";
+import { EMAIL, RESUME_URL } from "../apps/Tags";
 
 const GITHUB_URL = "https://github.com/BigBoiToasty";
 const LINKEDIN_URL = "https://www.linkedin.com/in/christopherle05/";
-const EMAIL = "christopherle777@gmail.com";
 
 export default function Home() {
   const reducedMotion = useReducedMotion();
@@ -21,11 +21,15 @@ export default function Home() {
       <div ref={pond.layerRef} data-fish-layer className="pointer-events-none absolute inset-0" />
 
       <div className="relative z-10 -translate-y-12">
-        <h1 className="font-display text-[clamp(2.25rem,9vw,6rem)] font-semibold tracking-tight whitespace-nowrap text-mizu-cap">
+        <h1 className="font-display text-[clamp(2.25rem,11vw,6rem)] font-semibold tracking-tight whitespace-nowrap text-mizu-cap">
           Christopher Le
         </h1>
-        <p className="mt-4 px-4 text-lg text-balance text-mizu-cap">
-          CS @ Santa Clara · Building full-stack apps and the servers they run on
+        {/* 20px bold counts as large text, so navy on the case water (3.1:1) clears WCAG AA */}
+        <p className="mt-4 px-4 text-xl font-bold text-balance text-mizu-cap">
+          {/* phones: school on its own line instead of an awkward mid-phrase wrap */}
+          <span className="block sm:inline">CS @ Santa Clara</span>
+          <span className="hidden sm:inline"> · </span>
+          Building full-stack apps and the servers they run on
         </p>
 
         <div className="mt-6 flex items-center justify-center gap-5">
@@ -34,7 +38,7 @@ export default function Home() {
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"
-            className="text-mizu-cap/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
+            className="text-mizu-cap transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
           >
             <GitHubIcon />
           </a>
@@ -43,26 +47,25 @@ export default function Home() {
             target="_blank"
             rel="noreferrer"
             aria-label="LinkedIn"
-            className="text-mizu-cap/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
+            className="text-mizu-cap transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
           >
             <LinkedInIcon />
           </a>
           <a
             href={`mailto:${EMAIL}`}
             aria-label="Email"
-            className="text-mizu-cap/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
+            className="text-mizu-cap transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
           >
             <EmailIcon />
           </a>
           <a
-            href="/Christopher-Le-Resume.pdf"
+            href={RESUME_URL}
             target="_blank"
             rel="noreferrer"
-            aria-label="Resume"
-            title="Resume"
-            className="text-mizu-cap/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
+            className="flex items-center gap-1.5 font-semibold text-mizu-cap transition-all duration-200 hover:-translate-y-0.5"
           >
             <ResumeIcon />
+            Resume
           </a>
         </div>
       </div>

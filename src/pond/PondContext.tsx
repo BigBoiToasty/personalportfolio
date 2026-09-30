@@ -19,6 +19,8 @@ import {
   RARE_CHANCE,
   RESTART_MIN_MS,
   RESTART_SPREAD_MS,
+  HOME_TRAIL_SPACING,
+  PANE_TRAIL_SPACING,
   RIPPLE_VISUAL_CAP,
   RIPPLE_VISUAL_MS,
   SCARE_RADIUS,
@@ -216,14 +218,13 @@ export function PondProvider({ children }: { children: ReactNode }) {
       p.bait = { x, y };
       p.lastMoveAt = now;
       const tr = trailRef.current;
-      // cursor velocity: a fast sweep is a threat — big ripple plus an
-      // explosive surge away for every fish within scare range
+      // cursor velocity: a fast sweep is a threat — an explosive surge away
+      // for every fish within scare range (no ripple: big ones only mark start/stop)
       const dtMs = now - tr.lastMoveAt;
       if (dtMs > 0 && dtMs < 120 && now - tr.fleeAt > CURSOR_FLEE_COOLDOWN_MS) {
         const speed = (Math.hypot(clientX - tr.x, clientY - tr.y) / dtMs) * 1000;
         if (speed > CURSOR_FLEE_SPEED) {
           tr.fleeAt = now;
-          emitRipple(id, x, y, "scare", "big");
           for (const f of fishRef.current) {
             if (f.pond !== id || f.catching || f.activity === "flying") continue;
             const d = Math.hypot(f.x - x, f.y - y);
@@ -239,7 +240,11 @@ export function PondProvider({ children }: { children: ReactNode }) {
         tr.wakeAt = now;
         tr.x = clientX;
         tr.y = clientY;
-      } else if (now - tr.wakeAt >= TRAIL_MIN_MS && Math.hypot(clientX - tr.x, clientY - tr.y) >= TRAIL_MIN_PX) {
+      } else if (
+        // section panels hold text you're reading: space their wake out more
+        now - tr.wakeAt >= TRAIL_MIN_MS * (p.collectObstacles ? PANE_TRAIL_SPACING : HOME_TRAIL_SPACING) &&
+        Math.hypot(clientX - tr.x, clientY - tr.y) >= TRAIL_MIN_PX * (p.collectObstacles ? PANE_TRAIL_SPACING : HOME_TRAIL_SPACING)
+      ) {
         // the wake: small ripples along the path — throttled globally so
         // crossing into another pane isn't a fresh start
         emitRipple(id, x, y, "scare", "small");

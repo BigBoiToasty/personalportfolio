@@ -17,11 +17,13 @@ export const FLEE_STRENGTH = 5.5;
 export const FLEE_STRENGTH_SMALL = 2.5;
 export const RIPPLE_LIFE_MS = 900; // < BAIT_IDLE_MS, so the last wake ripple has
 // expired by the time a fish is sent to the cursor
-export const RIPPLE_VISUAL_MS = 1200;
+export const RIPPLE_VISUAL_MS = 1600; // = the CSS ripple animation length
 export const TRAIL_MIN_MS = 220;
 export const TRAIL_MIN_PX = 55;
+export const PANE_TRAIL_SPACING = 2.5; // section panels: wake ripples this many times sparser
+export const HOME_TRAIL_SPACING = 0.7; // home page: a denser wake
 export const MOVE_START_MS = 400; // no moves for this long ⇒ the next move is a "start"
-export const MOVE_STOP_MS = 160; // no moves for this long while moving ⇒ a "stop"
+export const MOVE_STOP_MS = 300; // no moves for this long while moving ⇒ a "stop"; long enough that a brief hesitation isn't one
 export const RIPPLE_VISUAL_CAP = 10; // beyond this, wake ripples are physics-only
 
 // steering

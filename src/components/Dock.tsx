@@ -7,12 +7,14 @@ const PEEK_MS = 1500; // how long the tucked dock rises to show a new catch
 
 interface DockProps {
   open: AppId[];
+  /** phones: the open window currently shown, when there are several */
+  current: AppId | null;
   onToggle: (id: AppId) => void;
   /** false → centered splash position, true → docked at the bottom */
   docked: boolean;
 }
 
-export default function Dock({ open, onToggle, docked }: DockProps) {
+export default function Dock({ open, current, onToggle, docked }: DockProps) {
   // while a mouse button is held down *outside the dock* (text selection,
   // drag), don't let the dock's hover zone pop up or intercept the drag — a
   // selection ending near the bottom of the screen shouldn't get interrupted
@@ -59,7 +61,7 @@ export default function Dock({ open, onToggle, docked }: DockProps) {
     <div
       ref={rootRef}
       className={`pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 transition-[bottom] duration-500 ease-out ${
-        docked ? "bottom-0" : "bottom-[20%]"
+        docked ? "bottom-0 [@media(hover:none)]:pb-[env(safe-area-inset-bottom)]" : "bottom-[20%]"
       }`}
     >
       {/* extra headroom above the pill so hovering nearby (not just the lip
@@ -71,7 +73,7 @@ export default function Dock({ open, onToggle, docked }: DockProps) {
         onMouseLeave={() => setHovering(false)}
       >
         <div
-          className={`select-none flex items-center gap-2 rounded-xl border border-mizu-cap/30 bg-mizu-surface/95 p-2 shadow-[0_12px_40px_-12px_rgba(36,43,59,0.5)] backdrop-blur transition-transform duration-300 ease-out [@media(hover:none)]:translate-y-0 [@media(hover:none)]:pointer-events-auto ${
+          className={`select-none flex items-center gap-2 rounded-lg border border-mizu-cap/30 bg-mizu-surface p-2 shadow-[0_12px_40px_-12px_rgba(36,43,59,0.5)] backdrop-blur transition-transform duration-300 ease-out [@media(hover:none)]:translate-y-0 [@media(hover:none)]:pointer-events-auto ${
             revealable
               ? `pointer-events-auto focus-within:translate-y-0 ${revealed ? "translate-y-0" : "translate-y-[calc(100%-0.5rem)]"}`
               : docked
@@ -79,29 +81,41 @@ export default function Dock({ open, onToggle, docked }: DockProps) {
                 : "pointer-events-auto"
           }`}
         >
-          {APPS.map((app) => {
+          {APPS.map((app, i) => {
             const active = open.includes(app.id);
             return (
               <button
                 key={app.id}
+                id={`dock-${app.id}`}
                 onClick={(e) => {
                   onToggle(app.id);
                   // don't let a mouse click's lingering focus keep the dock
                   // pinned open — reveal should track the cursor, not clicks
                   e.currentTarget.blur();
                 }}
-                title={app.label}
                 aria-pressed={active}
-                className={`flex flex-col items-center gap-1 rounded-lg px-3 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:bg-mizu-cap/15 hover:text-mizu-foam ${
-                  active
-                    ? "-translate-y-0.5 bg-mizu-cap/15 text-mizu-foam ring-1 ring-mizu-cap/40"
-                    : "text-mizu-deep"
+                aria-current={current === app.id ? "page" : undefined}
+                aria-keyshortcuts={String(i + 1)}
+                className={`relative flex flex-col items-center gap-1 rounded-md px-3 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:bg-mizu-cap/15 hover:text-mizu-foam ${
+                  current === app.id
+                    ? "-translate-y-0.5 bg-mizu-cap text-mizu-legend hover:bg-mizu-cap hover:text-mizu-legend"
+                    : active
+                      ? "-translate-y-0.5 bg-mizu-cap/15 text-mizu-foam ring-1 ring-mizu-cap/40"
+                      : "text-mizu-deep"
                 }`}
               >
+                {/* keycap-style legend for the 1-4 shortcut; touch screens have no keys */}
+                <span aria-hidden className={`absolute top-0.5 left-1.5 font-mono text-[11px] leading-none [@media(hover:none)]:hidden ${current === app.id ? "text-mizu-legend/80" : "text-mizu-deep"}`}>
+                  {i + 1}
+                </span>
                 {app.icon}
-                <span className="text-[10px] font-medium tracking-wide">
+                <span className="text-[11px] font-medium tracking-wide">
                   {app.label}
                 </span>
+                {/* open-window dot, like a desktop dock */}
+                {active && (
+                  <span aria-hidden className={`absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${current === app.id ? "bg-mizu-legend" : "bg-mizu-cap"}`} />
+                )}
               </button>
             );
           })}

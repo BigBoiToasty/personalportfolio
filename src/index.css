@@ -4,11 +4,11 @@
   --animate-pane-in: pane-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
   --animate-pane-out: pane-out 180ms ease-in forwards;
 
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-display: "Manrope", var(--font-sans);
-  --animate-ripple: ripple 1.2s ease-out forwards;
+  --font-display: "Manrope Variable", var(--font-sans);
+  --animate-ripple: ripple 1.6s cubic-bezier(0.2, 0.6, 0.35, 1) forwards; /* bursts out, then crawls; keep = RIPPLE_VISUAL_MS */
   --animate-catch-pop: catch-pop 550ms ease-out forwards;
 
   /* GMK CYL Mizu R2 — sampled from the pixels of
@@ -40,11 +40,43 @@
   --animate-count-pop: count-pop 400ms ease-out;
 }
 
-/* Inside a panel the ripples are navy like the rare koi (white on the home water). */
+/* Corner radii, one rule: containers (windows, dock, photos, popovers) are
+   rounded-lg; controls inside them (buttons, dock keys) are rounded-md;
+   chips and dots are fully round. */
+
+/* Inside a panel the ripples are navy like the rare koi (white on the home water),
+   and smaller so they don't wash over text you're reading. */
 .pane-water {
   --color-mizu-ripple: #242b3b;
+  --ripple-damp: 0.6;
   --animate-koi-coil: koi-coil 240ms ease-in-out infinite;
   --animate-koi-land: koi-land 180ms ease-out both;
+}
+
+/* keyboard focus: one ring in the accent blue everywhere (in the base
+   layer so a component's own focus utilities can still override it) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-mizu-bright);
+    outline-offset: 2px;
+  }
+}
+/* a window whose reading area has keyboard focus gets an inset ring, so it's
+   clear which one the arrow keys and Page Down will scroll */
+section:has(> .pane-water:focus-visible) {
+  outline: 2px solid var(--color-mizu-bright);
+  outline-offset: -2px;
+}
+
+/* in a reading window the koi swim deeper — fainter, so the text wins —
+   and on phones, where a pane is barely wider than its text, they stay out */
+.pane-water .koi {
+  opacity: 0.5;
+}
+@media (max-width: 640px) {
+  .pane-water .koi {
+    display: none;
+  }
 }
 
 /* koi swim cycle is procedural: the sim writes --rear / --tail / --fin
@@ -74,11 +106,11 @@
   transform-box: view-box;
 }
 .koi-fin-top {
-  transform-origin: 31px 6px;
+  transform-origin: 31px 7.6px;
   transform: rotate(var(--fin, 0deg));
 }
 .koi-fin-bottom {
-  transform-origin: 31px 18px;
+  transform-origin: 31px 16.4px;
   transform: rotate(calc(var(--fin, 0deg) * -1));
 }
 
@@ -139,16 +171,19 @@
   }
 }
 
+/* the stroke thins as the ring spreads and loses energy */
 @keyframes ripple {
   from {
     width: 0;
     height: 0;
-    opacity: 0.85;
+    opacity: 1;
+    border-width: var(--ripple-w, 3px);
   }
   to {
-    width: 260px;
-    height: 260px;
+    width: 480px;
+    height: 480px;
     opacity: 0;
+    border-width: 0.5px;
   }
 }
 
