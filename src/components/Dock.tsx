@@ -60,6 +60,7 @@ export default function Dock({ open, current, onToggle, docked }: DockProps) {
   return (
     <div
       ref={rootRef}
+      data-dock // the home pond's waves and lily pads keep clear of it
       className={`pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 transition-[bottom] duration-500 ease-out ${
         docked ? "bottom-0 [@media(hover:none)]:pb-[env(safe-area-inset-bottom)]" : "bottom-[20%]"
       }`}
@@ -73,7 +74,7 @@ export default function Dock({ open, current, onToggle, docked }: DockProps) {
         onMouseLeave={() => setHovering(false)}
       >
         <div
-          className={`select-none flex items-center gap-2 rounded-lg border border-mizu-cap/30 bg-mizu-surface p-2 shadow-[0_12px_40px_-12px_rgba(36,43,59,0.5)] backdrop-blur transition-transform duration-300 ease-out [@media(hover:none)]:translate-y-0 [@media(hover:none)]:pointer-events-auto ${
+          className={`relative select-none flex items-center gap-2 rounded-lg border border-mizu-cap/30 bg-mizu-surface p-2 shadow-[0_12px_40px_-12px_rgba(36,43,59,0.5)] backdrop-blur transition-transform duration-300 ease-out [@media(hover:none)]:translate-y-0 [@media(hover:none)]:pointer-events-auto ${
             revealable
               ? `pointer-events-auto focus-within:translate-y-0 ${revealed ? "translate-y-0" : "translate-y-[calc(100%-0.5rem)]"}`
               : docked
@@ -96,6 +97,7 @@ export default function Dock({ open, current, onToggle, docked }: DockProps) {
                 aria-pressed={active}
                 aria-current={current === app.id ? "page" : undefined}
                 aria-keyshortcuts={String(i + 1)}
+                aria-label={app.label}
                 className={`relative flex flex-col items-center gap-1 rounded-md px-3 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:bg-mizu-cap/15 hover:text-mizu-foam ${
                   current === app.id
                     ? "-translate-y-0.5 bg-mizu-cap text-mizu-legend hover:bg-mizu-cap hover:text-mizu-legend"
@@ -119,11 +121,13 @@ export default function Dock({ open, current, onToggle, docked }: DockProps) {
               </button>
             );
           })}
+          {/* the catch counter sits just above the dock's right end, not in
+              the row: the first catch never widens the dock and shifts the
+              buttons out from under the cursor */}
           {total > 0 && (
-            <>
-              <div className="mx-1 h-8 w-px bg-mizu-cap/25" />
+            <div className="absolute right-1 bottom-full mb-2 rounded-md border border-mizu-cap/30 bg-mizu-surface shadow-[0_6px_16px_-8px_rgba(36,43,59,0.5)]">
               <CatchBadge caught={caught} revealed={!docked || revealed} />
-            </>
+            </div>
           )}
         </div>
       </div>

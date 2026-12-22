@@ -22,7 +22,7 @@ export default function About() {
       </p>
 
       <h2 className={`mt-8 ${SECTION_LABEL}`}>Currently</h2>
-      <p className="text-mizu-foam/85">Looking for software engineering internships and new grad roles</p>
+      <p className="text-mizu-foam/85">Looking for software engineering internships</p>
 
       <h2 className={`mt-6 ${SECTION_LABEL}`}>Skills</h2>
       <dl className="space-y-2.5">

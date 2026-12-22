@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { usePondCtx } from "./PondContext";
-import { FishIcon } from "../components/FishPond";
+import { KOI_PAD, drawKoi } from "./koi";
 import type { Ripple } from "./types";
 
 /**
@@ -28,7 +28,7 @@ export default function FishLayer() {
                 <FishDom key={f.id} fishId={f.id} onPopEnd={notifyPopEnd} />
               ))}
             {ripples
-              .filter((r) => r.pond === id)
+              .filter((r) => r.pond === id && id !== "home") // the home pond draws its own ASCII rings (PondSurface)
               .map((r) => (
                 <RippleSpan key={r.id} ripple={r} />
               ))}
@@ -38,7 +38,9 @@ export default function FishLayer() {
         );
       })}
 
-      <div className="pointer-events-none fixed inset-0 z-20">
+      {/* z-[5]: above window backgrounds so a hop can arc across a divider, but
+          under the text (z-10 in Home and WindowManager): fish never cross words */}
+      <div className="pointer-events-none fixed inset-0 z-[5]">
         {fishRef.current
           .filter((f) => f.activity === "flying")
           .map((f) => (
@@ -66,17 +68,18 @@ function FishDom({ fishId, onPopEnd }: { fishId: number; onPopEnd: (id: number) 
         if (el) {
           const deg = (f.heading * 180) / Math.PI;
           el.style.transform = `translate(-50%, -50%) translate(${f.x}px, ${f.y}px) rotate(${deg}deg)`;
-          el.style.setProperty("--rear", "0deg");
-          el.style.setProperty("--tail", "0deg");
-          el.style.setProperty("--fin", "0deg");
         }
+        f.ctx = el?.querySelector("canvas")?.getContext("2d", { willReadFrequently: true }) ?? null; // CPU-drawn: ten tiny GPU canvases cost more than they save
+        drawKoi(f); // so a fresh element is never blank for a frame
       }}
       aria-hidden
       className="koi pointer-events-none absolute top-0 left-0"
     >
       <div className="absolute top-1/2 left-1/2 h-4 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-mizu-foam/25 opacity-0 blur-[2px]" />
       <div className="relative">
-        <FishIcon rare={f.rare} onAnimationEnd={() => onPopEnd(f.id)} className={`h-6 w-11 ${f.catching ? "animate-catch-pop" : ""}`} />
+        <div onAnimationEnd={() => onPopEnd(f.id)} className={`relative h-6 w-11 ${f.catching ? "animate-catch-pop" : ""}`}>
+          <canvas className="absolute max-w-none" style={{ inset: -KOI_PAD, width: `calc(100% + ${KOI_PAD * 2}px)`, height: `calc(100% + ${KOI_PAD * 2}px)` }} />
+        </div>
       </div>
     </div>
   );

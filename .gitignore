@@ -25,3 +25,11 @@ dist-ssr
 .playwright-mcp/
 .env
 .DS_Store
+
+# AI tooling / design references (local only)
+.agents/
+.claude/
+.impeccable/
+skills-lock.json
+PRODUCT.md
+reference/

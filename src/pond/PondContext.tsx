@@ -12,7 +12,9 @@ import {
   CURSOR_FLEE_COOLDOWN_MS,
   CURSOR_FLEE_SPEED,
   FISH_COUNT,
+  FISH_COUNT_NARROW,
   FLEE_SURGE,
+  HOME_KOI_SCALE,
   JUMP_MIN_MS,
   JUMP_SPREAD_MS,
   MOVE_START_MS,
@@ -65,7 +67,9 @@ export function PondProvider({ children }: { children: ReactNode }) {
   const pondsRef = useRef(new Map<PondId, Pond>());
   const fishRef = useRef<FishSim[]>([]);
   if (fishRef.current.length === 0) {
-    fishRef.current = Array.from({ length: FISH_COUNT }, (_, i) => makeFishSim(i));
+    // phones: fewer fish, so a narrow screen's text isn't crowded
+    const count = window.matchMedia("(max-width: 640px)").matches ? FISH_COUNT_NARROW : FISH_COUNT;
+    fishRef.current = Array.from({ length: count }, (_, i) => makeFishSim(i));
   }
   const ripplesRef = useRef<Ripple[]>([]); // physics (scare-force) list
   const visualRipplesRef = useRef(0);
@@ -133,6 +137,7 @@ export function PondProvider({ children }: { children: ReactNode }) {
     f.activity = "wander";
     f.speed = f.baseSpeed;
     f.submerged = false;
+    f.arch = 0;
     f.awayUntil = null;
     if (orphan) {
       // try to reclaim the exact same viewport spot next frame; if nothing
@@ -242,8 +247,8 @@ export function PondProvider({ children }: { children: ReactNode }) {
         tr.y = clientY;
       } else if (
         // section panels hold text you're reading: space their wake out more
-        now - tr.wakeAt >= TRAIL_MIN_MS * (p.collectObstacles ? PANE_TRAIL_SPACING : HOME_TRAIL_SPACING) &&
-        Math.hypot(clientX - tr.x, clientY - tr.y) >= TRAIL_MIN_PX * (p.collectObstacles ? PANE_TRAIL_SPACING : HOME_TRAIL_SPACING)
+        now - tr.wakeAt >= TRAIL_MIN_MS * (p.edges === "wall" ? PANE_TRAIL_SPACING : HOME_TRAIL_SPACING) &&
+        Math.hypot(clientX - tr.x, clientY - tr.y) >= TRAIL_MIN_PX * (p.edges === "wall" ? PANE_TRAIL_SPACING : HOME_TRAIL_SPACING)
       ) {
         // the wake: small ripples along the path — throttled globally so
         // crossing into another pane isn't a fresh start
@@ -275,7 +280,7 @@ export function PondProvider({ children }: { children: ReactNode }) {
 
       // click right on a fish (a nibbling one is well within reach) nabs it
       let hit: FishSim | null = null;
-      let bestDist = CATCH_RADIUS;
+      let bestDist = CATCH_RADIUS * (id === "home" ? HOME_KOI_SCALE : 1);
       for (const f of fishRef.current) {
         if (f.pond !== id || f.catching) continue;
         const d = Math.hypot(f.x - x, f.y - y);

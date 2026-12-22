@@ -7,6 +7,7 @@
 import type { FishSim, Pond } from "./types";
 import { buildWalls, distAt, measureTextRects, nearestFree, textDistAt, type Walls } from "./walls";
 import { clamp, rand } from "./vec";
+import { drawKoi } from "./koi";
 import {
   ADJACENCY_TOL,
   DIVE_OPACITY,
@@ -14,6 +15,7 @@ import {
   ESCAPE_CLEAR,
   ESCAPE_TIMEOUT_MS,
   FIN_MAX_DEG,
+  POSE_MS,
   RARE_CHANCE,
   REAR_MAX_DEG,
   START_MIN_MS,
@@ -25,6 +27,7 @@ import {
   TAIL_FAST_HZ,
   TAIL_HZ_PER_PX,
   TAIL_MAX_DEG,
+  WALL_ROOM,
 } from "./constants";
 
 export type Wall = "left" | "right" | "top" | "bottom";
@@ -90,10 +93,19 @@ export function distFn(p: Pond): (wl: Walls, x: number, y: number) => number {
   return p.edges === "open" ? textDistAt : distAt;
 }
 
+/** What fish steer around: a `data-fish-wall` block as one solid shape (home:
+ * the name and links, with room for a fish's body), else every line of text. */
+function obstacleRects(p: Pond) {
+  const block = p.el.querySelector("[data-fish-wall]");
+  if (!block) return measureTextRects(p.el, p.layerEl);
+  const o = p.el.getBoundingClientRect(), r = block.getBoundingClientRect();
+  return [{ x: r.left - o.left - WALL_ROOM, y: r.top - o.top - WALL_ROOM, w: r.width + WALL_ROOM * 2, h: r.height + WALL_ROOM * 2 }];
+}
+
 export function rebuildWalls(p: Pond) {
   const w = p.el.clientWidth;
   const h = Math.max(p.el.scrollHeight, p.el.clientHeight);
-  p.walls = buildWalls(w, h, p.collectObstacles ? measureTextRects(p.el, p.layerEl) : []);
+  p.walls = buildWalls(w, h, p.collectObstacles ? obstacleRects(p) : []);
   // new walls are not enforced until every fish has cleared them
   if (p.wallsLocked) p.settleStart = -1;
   p.wallsLocked = false;
@@ -135,7 +147,7 @@ export function writeTransform(f: FishSim, now = 0) {
 }
 
 /** Procedural tail kinematics: advance the beat phase at a rate set by the
- * fish's linear speed, then write damped-sine rotations for the rear body,
+ * fish's linear speed, then redraw it with damped-sine rotations for the rear body,
  * the tail (a quarter cycle behind) and the pectorals. `setSimDt` is called
  * once per tick by simulation.ts so every fish's phase advances by the same
  * frame time without threading `dt` through every call site. */
@@ -148,11 +160,13 @@ export function writeBeat(f: FishSim, fast: boolean) {
   f.phase = (f.phase + hz * Math.PI * 2 * simDt) % (Math.PI * 2);
   const amp = clamp(0.35 + f.speed / (f.baseSpeed * 1.6), 0.35, 1); // damped when slow
   const s = Math.sin(f.phase), sLag = Math.sin(f.phase - Math.PI / 2);
-  const st = f.el?.style;
-  if (!st) return;
-  st.setProperty("--rear", `${(s * REAR_MAX_DEG * amp).toFixed(2)}deg`);
-  st.setProperty("--tail", `${(sLag * TAIL_MAX_DEG * amp).toFixed(2)}deg`);
-  st.setProperty("--fin", `${(s * FIN_MAX_DEG * amp).toFixed(2)}deg`);
+  f.rear = s * REAR_MAX_DEG * amp;
+  f.tail = sLag * TAIL_MAX_DEG * amp;
+  f.fin = s * FIN_MAX_DEG * amp;
+  const now = performance.now();
+  if (now - f.drawnAt < POSE_MS) return;
+  f.drawnAt = now;
+  drawKoi(f);
 }
 
 export function setCoil(f: FishSim, on: boolean) {
@@ -164,6 +178,12 @@ export function makeFishSim(id: number): FishSim {
   return {
     id,
     el: null,
+    ctx: null,
+    rear: 0,
+    tail: 0,
+    fin: 0,
+    arch: 0,
+    drawnAt: Math.random() * POSE_MS, // staggered, so they don't all redraw on the same frame
     pond: null,
     x: 0,
     y: 0,

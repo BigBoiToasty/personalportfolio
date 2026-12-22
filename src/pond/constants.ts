@@ -5,8 +5,10 @@
  */
 
 export const FISH_COUNT = 10;
+export const FISH_COUNT_NARROW = 6; // phones (≤640px): the text column fills most of the width
 export const RARE_CHANCE = 0.12;
 export const CATCH_RADIUS = 28;
+export const HOME_KOI_SCALE = 1.35; // home koi are drawn bigger (index.css), so they're caught from further out too
 
 // ripples: the cursor makes a normal ripple when it starts moving and another
 // where it stops, with a wake of small ones in between; big ones come from
@@ -41,6 +43,7 @@ export const AVOID_DIST = 44; // px — start curving away this far out
 export const AVOID_STRENGTH = 5;
 export const LOOKAHEAD = 34; // px ahead to probe; a low reading turns the fish before it arrives
 export const LOOKAHEAD_STRENGTH = 3;
+export const WALL_ROOM = 20; // px a fish's centre keeps off the home text block, so its body stays clear
 export const MIN_CLEAR = 5; // never step to a spot closer than this to a wall
 export const ESCAPE_CLEAR = 24; // an "escaping" fish heads for open water at least this clear — past the line gap, not onto its edge
 export const ESCAPE_SPEED = 1.5;
@@ -130,6 +133,7 @@ export const RESTART_SPREAD_MS = 600;
 export const TAIL_BASE_HZ = 0.7; // beats/s when hovering
 export const TAIL_HZ_PER_PX = 1 / 110; // extra beats/s per px/s of speed
 export const TAIL_FAST_HZ = 1.2; // bonus while fleeing / charging
+export const POSE_MS = 30; // redraw a fish's pose at most this often (~30fps); it still moves every frame
 export const REAR_MAX_DEG = 6;
 export const TAIL_MAX_DEG = 16;
 export const FIN_MAX_DEG = 8;

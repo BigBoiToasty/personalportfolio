@@ -60,7 +60,6 @@ import {
   ESCAPE_CLEAR,
   ESCAPE_SPEED,
   ESCAPE_TIMEOUT_MS,
-  FISH_COUNT,
   FLEE_STRENGTH,
   FLEE_STRENGTH_SMALL,
   FLIGHT_ARCH_DEG,
@@ -194,7 +193,7 @@ export function stepSimulation(now: number, dt: number, deps: SimDeps) {
     }
     const inside = fishRef.current.filter((f) => f.pond === p.id && !f.catching && distAt(p.walls, f.x, f.y) < CLEAR_OUT);
     const elapsed = now - p.settleStart;
-    if ((inside.length === 0 && elapsed > SETTLE_MIN_MS) || elapsed > SETTLE_MAX_MS) {
+    if ((inside.length === 0 && elapsed > SETTLE_MIN_MS) || elapsed > SETTLE_MAX_MS * (p.edges === "open" ? 2 : 1)) { // home's text block is bigger: longer to swim out from under
       // failsafe: never lock a fish *in* — one merely grazing text is fine
       let moved = false;
       for (const f of inside) {
@@ -213,9 +212,9 @@ export function stepSimulation(now: number, dt: number, deps: SimDeps) {
     let assigned = 0;
     ponds.forEach((p, i) => {
       if (i === ponds.length - 1) {
-        p.targetCount = FISH_COUNT - assigned;
+        p.targetCount = fishRef.current.length - assigned;
       } else {
-        const c = Math.max(1, Math.round(((p.vw * p.vh) / totalArea) * FISH_COUNT));
+        const c = Math.max(1, Math.round(((p.vw * p.vh) / totalArea) * fishRef.current.length));
         p.targetCount = c;
         assigned += c;
       }
@@ -341,7 +340,7 @@ export function stepSimulation(now: number, dt: number, deps: SimDeps) {
       const dive = t > DIVE_START ? (t - DIVE_START) / (1 - DIVE_START) : 0;
       if (f.el) {
         f.el.style.transform = `translate(-50%, -50%) translate(${f.x}px, ${f.y}px) rotate(${(f.heading * 180) / Math.PI + upness * FLIGHT_PITCH_DEG}deg)`;
-        f.el.style.setProperty("--arch", `${upness * FLIGHT_ARCH_DEG}deg`);
+        f.arch = upness * FLIGHT_ARCH_DEG;
         const sp = sprite(f), sh = shadow(f);
         if (sp) {
           sp.style.transform = `translateY(${-h}px) scale(${(1 + FLIGHT_LIFT_SCALE * lift) * (1 - (1 - DIVE_SCALE) * dive)})`;
@@ -356,7 +355,7 @@ export function stepSimulation(now: number, dt: number, deps: SimDeps) {
       if (t >= 1) {
         const destId = f.jump!.toPond;
         const dest = pondsRef.current.get(destId);
-        f.el?.style.setProperty("--arch", "0deg");
+        f.arch = 0;
         const sh = shadow(f);
         if (sh) sh.style.opacity = "0";
         if (dest) {

@@ -61,6 +61,44 @@
     outline-offset: 2px;
   }
 }
+/* on the home water the accent blue is only ~1.6:1, so there the ring is navy
+   with a light halo inside it: both clear 3:1 against the water. Unlayered on
+   purpose, so it also wins over a control's own shadow utility (the keycap) */
+.home-water :focus-visible {
+  outline-color: var(--color-mizu-cap);
+  box-shadow: 0 0 0 2px var(--color-mizu-legend);
+}
+
+/* on the home water the koi are a shade softer, so the name stays first */
+.home-water .koi {
+  opacity: 0.9;
+}
+/* ...and bigger, over a soft shadow, so they swim in the water instead of lying
+   on it. `scale` (not transform) composes with the catch pop; the shadow is a
+   plain gradient, since a real drop-shadow would be re-blurred every frame */
+.home-water .koi canvas {
+  scale: 1.35; /* = HOME_KOI_SCALE */
+}
+.home-water .koi:not(:has(.animate-catch-pop))::before {
+  content: "";
+  position: absolute;
+  inset: -14px -16px;
+  background: radial-gradient(closest-side, rgba(36, 43, 59, 0.26), transparent);
+}
+@media (max-width: 640px) {
+  .home-water .koi canvas {
+    scale: 1.1;
+  }
+  .home-water .koi::before {
+    inset: -8px;
+  }
+}
+
+/* text selection in the palette, not the browser's default blue */
+::selection {
+  background: var(--color-mizu-cap);
+  color: var(--color-mizu-legend);
+}
 /* a window whose reading area has keyboard focus gets an inset ring, so it's
    clear which one the arrow keys and Page Down will scroll */
 section:has(> .pane-water:focus-visible) {
@@ -79,39 +117,14 @@ section:has(> .pane-water:focus-visible) {
   }
 }
 
-/* koi swim cycle is procedural: the sim writes --rear / --tail / --fin
-   (degrees) every frame from a damped sine driven by the fish's speed —
-   the tail (nested inside the rear) lags a quarter cycle, pectorals flutter.
-   --arch (degrees) bends the whole back half — used mid-leap. */
-.koi-arch {
-  transform-box: view-box;
-  transform-origin: 24px 12px;
-  transform: rotate(var(--arch, 0deg));
+/* the koi draw themselves on small canvases (pond/koi.ts); each gets its own
+   compositor layer, so moving one never repaints the water behind it */
+.koi {
+  will-change: transform;
 }
 /* bracing before a hop: a quick lengthwise squash-and-release pulse */
 .koi-coil {
   animation: var(--animate-koi-coil);
-}
-.koi-rear {
-  transform-box: view-box;
-  transform-origin: 24px 12px;
-  transform: rotate(var(--rear, 0deg));
-}
-.koi-tail {
-  transform-box: view-box;
-  transform-origin: 13px 12px;
-  transform: rotate(var(--tail, 0deg));
-}
-.koi-fin {
-  transform-box: view-box;
-}
-.koi-fin-top {
-  transform-origin: 31px 7.6px;
-  transform: rotate(var(--fin, 0deg));
-}
-.koi-fin-bottom {
-  transform-origin: 31px 16.4px;
-  transform: rotate(calc(var(--fin, 0deg) * -1));
 }
 
 /* landing squash-and-stretch on the sprite */

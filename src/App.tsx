@@ -5,6 +5,7 @@ import WindowManager, { NARROW_QUERY, type PaneSpec } from "./components/WindowM
 import { APPS, APP_MAP, type AppId } from "./apps/registry";
 import { PondProvider } from "./pond/PondContext";
 import FishLayer from "./pond/FishLayer";
+import PondFloor from "./components/PondFloor";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 
 const EXIT_MS = 180; // keep in sync with --animate-pane-out in index.css
@@ -108,11 +109,13 @@ export default function App() {
   return (
     <PondProvider>
       <main className="relative h-full w-full overflow-hidden bg-mizu-abyss">
+        <PondFloor />
         {open.length === 0 ? (
           <Home />
         ) : (
           // touch screens keep the dock up, so leave room for it under the windows
-          <div className="h-full w-full [@media(hover:none)]:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+          // relative: stack above the absolutely-positioned PondFloor, like Home does
+          <div className="relative h-full w-full [@media(hover:none)]:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
             <WindowManager panes={panes} activeId={active} onClose={(id) => close([id as AppId])} />
           </div>
         )}

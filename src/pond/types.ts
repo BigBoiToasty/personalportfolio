@@ -59,6 +59,13 @@ export interface JumpPlan {
 export interface FishSim {
   id: number;
   el: HTMLDivElement | null; // ground-track element: [shadow, sprite]
+  ctx: CanvasRenderingContext2D | null; // the sprite's own small canvas
+  // current pose, degrees: rear-body sway, tail, pectorals, and the bend of a leap
+  rear: number;
+  tail: number;
+  fin: number;
+  arch: number;
+  drawnAt: number; // when the pose was last redrawn
   pond: PondId | null; // null while flying (rendered in the overlay layer, viewport px) or away
   x: number;
   y: number;

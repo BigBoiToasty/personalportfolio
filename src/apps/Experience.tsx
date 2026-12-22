@@ -5,7 +5,7 @@ const ROLES = [
     role: "Software Engineering Intern",
     org: "Innodisk",
     place: "Fremont, CA",
-    dates: "Jun - Aug 2026",
+    dates: "Jun - Sep 2026",
     points: [
       "Validated Innodisk's APEX and AXMB AI solutions within a 50-person engineering department.",
       "Ran hundreds of diagnostic test cases across hardware configurations, catching memory leaks under sustained AI workloads and thermal limits before client deployment.",

@@ -1,13 +1,19 @@
+import { useCallback, useRef } from "react";
 import { usePond } from "../pond/usePond";
 import { useReducedMotion } from "../pond/useReducedMotion";
 import { EMAIL, RESUME_URL } from "../apps/Tags";
+import InkStroke from "./InkStroke";
+import { LilyPads, Waves } from "./PondSurface";
 
 const GITHUB_URL = "https://github.com/BigBoiToasty";
 const LINKEDIN_URL = "https://www.linkedin.com/in/christopherle05/";
 
 export default function Home() {
   const reducedMotion = useReducedMotion();
-  const pond = usePond("home", { enabled: !reducedMotion, edges: "open" }); // open: fish may swim off-screen and return
+  const pond = usePond("home", { enabled: !reducedMotion, obstacles: true, edges: "open" }); // open: fish may swim off-screen and return
+  const contentRef = useRef<HTMLDivElement>(null);
+  // what the waves and lily pads keep clear of: the name and links, and the dock
+  const avoid = useCallback(() => [contentRef.current, document.querySelector<HTMLElement>("[data-dock] > div > div")], []);
 
   return (
     <div
@@ -15,58 +21,76 @@ export default function Home() {
       onMouseMove={pond.onMouseMove}
       onMouseLeave={pond.onMouseLeave}
       onClick={pond.onClick}
-      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
+      // home-water: the focus ring and koi opacity are tuned for the water (index.css)
+      className="home-water relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
     >
-      {/* fish layer first, content above it — fish swim behind the name, never over it */}
+      {/* waves on the water, then the fish, then lily pads floating over them; the
+          content sits above all three, and the koi steer around it (data-fish-wall) */}
+      <Waves avoid={avoid} />
       <div ref={pond.layerRef} data-fish-layer className="pointer-events-none absolute inset-0" />
+      <LilyPads avoid={avoid} />
 
-      <div className="relative z-10 -translate-y-12">
-        <h1 className="font-display text-[clamp(2.25rem,11vw,6rem)] font-semibold tracking-tight whitespace-nowrap text-mizu-cap">
+      <div ref={contentRef} data-fish-wall className="relative z-10 -translate-y-8">
+        <h1 className="relative inline-block font-display text-[clamp(2.25rem,11vw,6rem)] leading-[1.02] font-semibold tracking-[-0.035em] whitespace-nowrap text-mizu-cap">
           Christopher Le
+          <InkStroke />
         </h1>
-        {/* 20px bold counts as large text, so navy on the case water (3.1:1) clears WCAG AA */}
-        <p className="mt-4 px-4 text-xl font-bold text-balance text-mizu-cap">
-          {/* phones: school on its own line instead of an awkward mid-phrase wrap */}
+        {/* 20px bold counts as large text, so navy on the case water (≈3.3:1) clears WCAG AA */}
+        <p className="mt-9 px-4 text-xl font-bold text-balance text-mizu-cap">
+          {/* phones: each phrase on its own line instead of an awkward mid-phrase wrap */}
           <span className="block sm:inline">CS @ Santa Clara</span>
           <span className="hidden sm:inline"> · </span>
-          Building full-stack apps and the servers they run on
+          <span className="block sm:inline">Inrix Hack finalist</span>
+          {/* non-breaking hyphen: never wraps as "full-" / "stack" */}
+          <span className="mt-1 block">Building full&#8209;stack apps and the servers they run on</span>
         </p>
 
-        <div className="mt-6 flex items-center justify-center gap-5">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            className="text-mizu-cap transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
-          >
-            <GitHubIcon />
-          </a>
-          <a
-            href={LINKEDIN_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn"
-            className="text-mizu-cap transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
-          >
-            <LinkedInIcon />
-          </a>
-          <a
-            href={`mailto:${EMAIL}`}
-            aria-label="Email"
-            className="text-mizu-cap transition-all duration-200 hover:-translate-y-0.5 hover:text-mizu-cap"
-          >
-            <EmailIcon />
-          </a>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-5">
+          {/* the recruiter's first move, drawn as a keycap off the same set as
+              the dock: alpha-cap surface, navy legend, a darker lip at the
+              bottom; small text is fine here, it's on the light cap */}
           <a
             href={RESUME_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 font-semibold text-mizu-cap transition-all duration-200 hover:-translate-y-0.5"
+            className="flex items-center gap-3 rounded-md border border-mizu-cap/30 bg-mizu-surface py-2 pr-5 pl-4 text-left text-mizu-foam shadow-[inset_0_-3px_0_rgba(36,43,59,0.16),0_8px_18px_-10px_rgba(36,43,59,0.6)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-px"
           >
             <ResumeIcon />
-            Resume
+            <span className="flex flex-col leading-tight">
+              <span className="text-base font-bold">Resume</span>
+              <span className="text-xs font-medium text-mizu-deep">SWE internships · graduating Dec 2027</span>
+            </span>
+            <span className="sr-only">(opens in a new tab)</span>
           </a>
+
+          {/* secondary: icon links, each with a 44px tap area around the 24px glyph */}
+          <div className="flex items-center gap-5">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub (opens in a new tab)"
+              className="-m-2.5 p-2.5 text-mizu-cap transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <GitHubIcon />
+            </a>
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn (opens in a new tab)"
+              className="-m-2.5 p-2.5 text-mizu-cap transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <LinkedInIcon />
+            </a>
+            <a
+              href={`mailto:${EMAIL}`}
+              aria-label="Email"
+              className="-m-2.5 p-2.5 text-mizu-cap transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <EmailIcon />
+            </a>
+          </div>
         </div>
       </div>
     </div>
