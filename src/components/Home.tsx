@@ -30,13 +30,14 @@ export default function Home() {
       <div ref={pond.layerRef} data-fish-layer className="pointer-events-none absolute inset-0" />
       <LilyPads avoid={avoid} />
 
-      <div ref={contentRef} data-fish-wall className="relative z-10 -translate-y-8">
-        <h1 className="relative inline-block font-display text-[clamp(2.25rem,11vw,6rem)] leading-[1.02] font-semibold tracking-[-0.035em] whitespace-nowrap text-mizu-cap">
+      {/* max-height: 479px = a phone on its side: tighter, so the dock fits underneath */}
+      <div ref={contentRef} data-fish-wall className="relative z-10 -translate-y-8 [@media(max-height:479px)]:-translate-y-12">
+        <h1 className="relative inline-block font-display text-[clamp(2.25rem,11vw,6rem)] leading-[1.02] font-semibold tracking-[-0.035em] whitespace-nowrap text-mizu-cap [@media(max-height:479px)]:text-[4rem]">
           Christopher Le
           <InkStroke />
         </h1>
         {/* 20px bold counts as large text, so navy on the case water (≈3.3:1) clears WCAG AA */}
-        <p className="mt-9 px-4 text-xl font-bold text-balance text-mizu-cap">
+        <p className="mt-9 [@media(max-height:479px)]:mt-6 px-4 text-xl font-bold text-balance text-mizu-cap">
           {/* phones: each phrase on its own line instead of an awkward mid-phrase wrap */}
           <span className="block sm:inline">CS @ Santa Clara</span>
           <span className="hidden sm:inline"> · </span>
@@ -45,7 +46,7 @@ export default function Home() {
           <span className="mt-1 block">Building full&#8209;stack apps and the servers they run on</span>
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-5">
+        <div className="mt-8 [@media(max-height:479px)]:mt-5 flex flex-wrap items-center justify-center gap-x-7 gap-y-5">
           {/* the recruiter's first move, drawn as a keycap off the same set as
               the dock: alpha-cap surface, navy legend, a darker lip at the
               bottom; small text is fine here, it's on the light cap */}

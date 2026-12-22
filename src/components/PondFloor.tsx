@@ -174,7 +174,7 @@ function compose(corner: Corner, major: boolean, seed: number, w: number, h: num
   const sy = corner[0] === "t" ? 1 : -1;
   // a bottom corner the dock reaches across (phones, tablets) keeps its ink
   // in the strip below the dock: nothing taller than the room it has
-  const reach = sy < 0 && w / 2 - DOCK_HALF_W < s * 0.55 ? h * DOCK_BOTTOM - DOCK_GAP : Infinity;
+  const reach = sy < 0 && w / 2 - DOCK_HALF_W < s * 0.55 ? Math.max(40, dockBottom(w, h) - DOCK_GAP) : Infinity;
   // (dx, dy) in units of s, measured inward from the corner
   const at = (dx: number, dy: number): Pt => [(sx > 0 ? 0 : w) + sx * dx * s, (sy > 0 ? 0 : h) + sy * dy * s];
   const items: InkItem[] = [];
@@ -204,9 +204,10 @@ function compose(corner: Corner, major: boolean, seed: number, w: number, h: num
   return items;
 }
 
-// where the dock floats on the home screen (Dock.tsx: bottom-[20%], a pill
-// about 320px wide), so a bottom painting can keep clear of it
-const DOCK_BOTTOM = 0.2; // its bottom edge, as a fraction of the height up from the bottom
+// where the dock floats on the home screen (a pill about 320px wide), so a
+// bottom painting can keep clear of it: its bottom edge, px up from the bottom.
+// Mirrors the home `bottom-[…]` classes in Dock.tsx
+const dockBottom = (w: number, h: number) => Math.max(12, Math.min(h * 0.2, h / 2 - (w < 640 ? 250 : 210)));
 const DOCK_HALF_W = 170; // half its width, px, with a little margin
 const DOCK_GAP = 14; // px of clear water between the ink and the dock
 

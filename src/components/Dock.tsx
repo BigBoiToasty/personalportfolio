@@ -57,12 +57,15 @@ export default function Dock({ open, current, onToggle, docked }: DockProps) {
   const revealable = docked && !draggingElsewhere;
   const revealed = revealable && (hovering || peeking);
 
+  // home spot: 20% up, but on a short screen it drops as far as it must to stay
+  // under the links (they end ~250px below the middle on phones, ~210px wider;
+  // dock height and gap included). PondFloor's dockBottom() mirrors this
   return (
     <div
       ref={rootRef}
       data-dock // the home pond's waves and lily pads keep clear of it
       className={`pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 transition-[bottom] duration-500 ease-out ${
-        docked ? "bottom-0 [@media(hover:none)]:pb-[env(safe-area-inset-bottom)]" : "bottom-[20%]"
+        docked ? "bottom-0 [@media(hover:none)]:pb-[env(safe-area-inset-bottom)]" : "bottom-[max(0.75rem,min(20%,calc(50%-250px)))] sm:bottom-[max(0.75rem,min(20%,calc(50%-210px)))]"
       }`}
     >
       {/* extra headroom above the pill so hovering nearby (not just the lip

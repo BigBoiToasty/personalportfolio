@@ -1,9 +1,9 @@
 import Tags, { RESUME_URL, SECTION_LABEL } from "./Tags";
 
 const SKILLS: [string, string[]][] = [
-  ["Languages", ["C/C++", "Python", "TypeScript", "Java", "Swift"]],
-  ["Frameworks", ["React", "Svelte", "Node.js"]],
-  ["Infrastructure", ["AWS", "Docker", "PostgreSQL"]],
+  ["Languages", ["C/C++", "Python", "TypeScript", "JavaScript", "Java", "Swift", "SQL", "Assembly"]],
+  ["Frameworks", ["React", "Svelte", "Node.js", "Express", "Flask", "Socket.io"]],
+  ["Infrastructure", ["Linux", "Docker", "Proxmox", "ZFS", "AWS", "PostgreSQL", "Supabase", "Tailscale", "Prometheus", "Grafana"]],
 ];
 
 export default function About() {
